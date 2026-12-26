@@ -1,0 +1,131 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectVisuals from '~/components/ProjectVisuals.astro';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { data: project } = entry;
+const galleryUrl = `${import.meta.env.BASE_URL}work/${entry.id}/`;
+const imageCount = project.visuals.length + project.gallery.length;
+---
+
+<article id={entry.id} class:list={['project', { featured: project.featured }]} aria-labelledby={`${entry.id}-title`}>
+  <ProjectVisuals project={project} />
+  <div class="project-copy">
+    <p class="category">{project.category}</p>
+    <h3 id={`${entry.id}-title`}>{project.title}</h3>
+    <p class="summary">{project.summary}</p>
+    {project.scope && <p class="scope">{project.scope}</p>}
+    <p class="technologies">{project.technologies.join(' · ')}</p>
+    <a href={galleryUrl} class="gallery-link" aria-label={`View gallery for ${project.title} (${imageCount} images)`}>
+      View gallery <span class="image-count">({imageCount} images)</span> <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .project {
+    position: relative;
+    scroll-margin-top: 1rem;
+    min-width: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .project-copy {
+    padding-block: 1.05rem 1.3rem;
+  }
+
+  .category {
+    margin-bottom: 0.36rem;
+    color: var(--color-primary);
+    font-size: 0.865rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.17;
+    letter-spacing: -0.035em;
+  }
+
+  .summary {
+    margin-top: 0.56rem;
+    color: var(--color-muted);
+  }
+
+  .technologies {
+    margin-top: 0.8rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .gallery-link {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    min-height: 2.75rem;
+    margin-top: 0.45rem;
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .gallery-link::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+  }
+
+  .project:hover .gallery-link,
+  .gallery-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .image-count {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .featured {
+    overflow: hidden;
+    background: var(--color-soft-blue);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+  }
+
+  .featured .project-copy {
+    align-self: center;
+    padding: clamp(1.3rem, 3.25vw, 2.7rem);
+  }
+
+  .featured h3 {
+    margin-top: 0.52rem;
+    font-size: clamp(1.8rem, 3.05vw, 2.5rem);
+  }
+
+  .featured .summary {
+    margin-top: 0.8rem;
+  }
+
+  .scope {
+    margin-top: 1.15rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 820px) {
+    .featured {
+      display: grid;
+      grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr);
+      min-height: 22rem;
+    }
+  }
+</style>

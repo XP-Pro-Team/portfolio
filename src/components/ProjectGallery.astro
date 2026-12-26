@@ -1,0 +1,257 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>['data'];
+}
+
+const { project } = Astro.props;
+const screenshots = [...project.visuals, ...project.gallery].map((screenshot) => ({
+  ...screenshot,
+  wide: screenshot.image.width >= screenshot.image.height,
+}));
+screenshots.sort((first, second) => Number(second.wide) - Number(first.wide));
+
+const items = await Promise.all(screenshots.map(async (screenshot) => ({
+  ...screenshot,
+  full: await getImage({ src: screenshot.image, width: screenshot.image.width, format: 'webp', quality: 92 }),
+})));
+---
+
+<project-gallery data-tone={project.tone}>
+  <ul class="gallery-grid" role="list">
+    {
+      items.map(({ image, caption, alt, full, wide }) => (
+        <li class:list={[{ wide }]}>
+          <a class="gallery-item" href={full.src} data-caption={caption}>
+            <span class="thumbnail">
+              <Image
+                src={image}
+                alt={alt}
+                width={wide ? 920 : 440}
+                widths={wide ? [400, 640, 920] : [160, 260, 440]}
+                sizes={wide ? '(min-width: 900px) 48vw, 92vw' : '(min-width: 900px) 22vw, 46vw'}
+                format="webp"
+                quality={86}
+                loading="lazy"
+              />
+            </span>
+            <span class="caption">{caption} <span aria-hidden="true">↗</span></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog aria-label={`${project.title} image viewer`}>
+    <header class="viewer-header">
+      <p class="viewer-caption" data-current-caption aria-live="polite"></p>
+      <button type="button" class="viewer-control" data-close autofocus>Close</button>
+    </header>
+    <div class="viewer-media"><img alt="" data-full-image /></div>
+    <footer class="viewer-footer">
+      <button type="button" class="viewer-control" data-previous><span aria-hidden="true">←</span> Previous</button>
+      <a class="viewer-control viewer-original" data-original>Open full size <span aria-hidden="true">↗</span></a>
+      <button type="button" class="viewer-control" data-next>Next <span aria-hidden="true">→</span></button>
+    </footer>
+  </dialog>
+</project-gallery>
+
+<script>
+  class ProjectGallery extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector('dialog');
+      const image = this.querySelector<HTMLImageElement>('[data-full-image]');
+      const caption = this.querySelector('[data-current-caption]');
+      const original = this.querySelector<HTMLAnchorElement>('[data-original]');
+      const links = [...this.querySelectorAll<HTMLAnchorElement>('.gallery-item')];
+
+      if (!dialog?.showModal || !image || !caption || !original || !links.length) return;
+
+      let current = 0;
+      let opener: HTMLAnchorElement | undefined;
+
+      const show = (index: number) => {
+        current = (index + links.length) % links.length;
+        const link = links[current];
+        image.alt = link.querySelector('img')?.alt ?? '';
+        image.src = link.href;
+        original.href = link.href;
+        caption.textContent = `${link.dataset.caption} · ${current + 1} of ${links.length}`;
+      };
+
+      links.forEach((link, index) => {
+        link.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          opener = link;
+          show(index);
+          dialog.showModal();
+        });
+      });
+
+      this.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+      this.querySelector('[data-previous]')?.addEventListener('click', () => show(current - 1));
+      this.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+      dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') show(current - 1);
+        if (event.key === 'ArrowRight') show(current + 1);
+      });
+    }
+  }
+
+  customElements.define('project-gallery', ProjectGallery);
+</script>
+
+<style>
+  project-gallery {
+    display: block;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.7rem, 2vw, 1.5rem);
+  }
+
+  .wide {
+    grid-column: span 2;
+  }
+
+  .gallery-item {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    background: var(--color-paper);
+  }
+
+  .gallery-item:hover .caption {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .thumbnail {
+    display: grid;
+    aspect-ratio: 3 / 4;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    padding: clamp(0.5rem, 2vw, 1.15rem);
+    background: var(--project-surface);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .wide .thumbnail {
+    aspect-ratio: 4 / 3;
+  }
+
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.7rem;
+    padding: 0.55rem 0.65rem;
+    font-size: clamp(0.84rem, 1.7vw, 1rem);
+    font-weight: 700;
+  }
+
+  .caption > span {
+    color: var(--color-primary);
+  }
+
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: min(72rem, 100% - 1rem);
+    height: min(56rem, 100% - 1rem);
+    max-width: none;
+    max-height: none;
+    padding: clamp(0.55rem, 1.7vw, 1rem);
+    margin: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.55rem;
+  }
+
+  dialog::backdrop {
+    background: rgb(22 35 60 / 75%);
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+  .viewer-header,
+  .viewer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .viewer-caption {
+    font-weight: 700;
+  }
+
+  .viewer-footer {
+    flex-wrap: wrap;
+  }
+
+  .viewer-media {
+    min-width: 0;
+    min-height: 0;
+    background: var(--project-surface);
+  }
+
+  .viewer-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .viewer-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-height: 2.75rem;
+    padding: 0.35rem clamp(0.25rem, 1.2vw, 0.7rem);
+    color: var(--color-primary);
+    font-size: clamp(0.79rem, 2.5vw, 0.94rem);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .viewer-control:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .viewer-control:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  @media (min-width: 900px) {
+    .gallery-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

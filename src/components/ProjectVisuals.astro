@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>['data'];
+}
+
+const { project } = Astro.props;
+const covers = {
+  mixed: [
+    { widths: [320, 520, 780, 1040], sizes: '(min-width: 820px) 500px, 72vw' },
+    { widths: [120, 200, 300, 400], sizes: '(min-width: 820px) 140px, 20vw' },
+  ],
+  portraits: [
+    { widths: [144, 240, 360, 480], sizes: '(min-width: 1200px) 142px, (min-width: 640px) 12vw, 23vw' },
+    { widths: [144, 240, 360, 480], sizes: '(min-width: 1200px) 142px, (min-width: 640px) 12vw, 23vw' },
+  ],
+  wide: [
+    { widths: [320, 520, 760, 1060], sizes: '(min-width: 1200px) 430px, (min-width: 640px) 37vw, 78vw' },
+  ],
+} as const;
+---
+
+<div class:list={['visuals', project.composition]} data-tone={project.tone}>
+  {
+    project.visuals.map(({ image, alt }, index) => {
+      const { widths, sizes } = covers[project.composition][index];
+
+      return (
+        <Image
+          src={image}
+          alt={alt}
+          widths={[...widths]}
+          sizes={sizes}
+          width={widths.at(-1)}
+          format="webp"
+          quality={86}
+          loading={project.featured ? 'eager' : 'lazy'}
+          fetchpriority={project.featured && index === 0 ? 'high' : undefined}
+        />
+      );
+    })
+  }
+</div>
+
+<style>
+  .visuals {
+    display: grid;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    background: var(--project-surface);
+    padding: clamp(0.65rem, 2.5vw, 1.5rem);
+  }
+
+  .visuals img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .portraits,
+  .wide {
+    aspect-ratio: 16 / 10;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .portraits {
+    gap: clamp(0.55rem, 2.5vw, 1.25rem);
+    grid-template-columns: repeat(2, minmax(0, 27%));
+  }
+
+  .mixed {
+    aspect-ratio: 1.68;
+    gap: clamp(0.45rem, 1.65vw, 1.15rem);
+    grid-template-columns: minmax(0, 3.65fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .mixed img,
+  .portraits img {
+    filter: drop-shadow(0 4px 6px rgb(22 35 60 / 12%));
+  }
+
+  .wide {
+    padding: 0;
+  }
+
+  @media (min-width: 820px) {
+    .mixed {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+</style>

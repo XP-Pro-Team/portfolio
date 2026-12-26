@@ -1,0 +1,112 @@
+@import 'tailwindcss' source(none);
+@source '../../';
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('../fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('../fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme static {
+  --font-sans: 'IBM Plex Sans', Arial, sans-serif;
+  --color-paper: #faf9f5;
+  --color-ink: #16233c;
+  --color-primary: #2948d8;
+  --color-primary-hover: #213ab4;
+  --color-soft-blue: #e9eeff;
+  --color-muted: #526078;
+  --color-rule: #d9deea;
+}
+
+:root {
+  color-scheme: light;
+  --project-amber: #f8e9d7;
+  --project-lavender: #efedf9;
+  --project-lime: #e9efcf;
+  --project-charcoal: #1c1915;
+  --project-sand: #f0e1c5;
+}
+
+[data-tone='amber'] { --project-surface: var(--project-amber); }
+[data-tone='lavender'] { --project-surface: var(--project-lavender); }
+[data-tone='lime'] { --project-surface: var(--project-lime); }
+[data-tone='charcoal'] { --project-surface: var(--project-charcoal); }
+[data-tone='sand'] { --project-surface: var(--project-sand); }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 400 1.0625rem / 1.55 var(--font-sans);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+a[href^='mailto:'] {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+.shell {
+  width: min(100% - 2 * clamp(1rem, 4.5vw, 3.25rem), 74rem);
+  margin-inline: auto;
+}
+
+.wordmark {
+  display: inline-block;
+  padding-block: 0.3rem;
+  font-size: clamp(1.5rem, 3.55vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.6rem;
+  left: 1rem;
+  z-index: 2;
+  padding: 0.65rem 1rem;
+  transform: translateY(calc(-100% - 1rem));
+  background: var(--color-paper);
+  color: var(--color-primary);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* AstroWind's primary button utility, adapted to the portfolio theme. */
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  min-height: 2.85rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 700;
+
+  &:hover {
+    background: var(--color-primary-hover);
+  }
+}

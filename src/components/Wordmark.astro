@@ -1,0 +1,13 @@
+---
+import { site } from '~/site';
+
+interface Props {
+  href?: string;
+}
+
+const { href = '#top' } = Astro.props;
+---
+
+<a href={href} class="wordmark" aria-label={`${site.name} home`}>
+  <span class="text-primary">{site.name.slice(0, 2)}</span>{site.name.slice(2)}
+</a>

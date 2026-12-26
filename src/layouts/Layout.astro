@@ -1,0 +1,43 @@
+---
+import '~/assets/styles/tailwind.css';
+import { site } from '~/site';
+
+interface Props {
+  socialImage: string;
+  title?: string;
+  description?: string;
+}
+
+const { socialImage, title = site.title, description = site.description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const sharingImage = Astro.site && new URL(socialImage, Astro.site);
+---
+
+<!doctype html>
+<html lang={site.language} id="top">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f5" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    {canonical && <link rel="sitemap" href={`${base}sitemap-index.xml`} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {sharingImage && <meta property="og:image" content={sharingImage.href} />}
+    {sharingImage && <meta property="og:image:width" content="1200" />}
+    {sharingImage && <meta property="og:image:height" content="630" />}
+    {sharingImage && <meta property="og:image:alt" content="XPProTeam software engineering portfolio" />}
+    <meta name="twitter:card" content={sharingImage ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

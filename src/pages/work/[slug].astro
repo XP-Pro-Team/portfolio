@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Layout from '~/layouts/Layout.astro';
+import ProjectGallery from '~/components/ProjectGallery.astro';
+import Wordmark from '~/components/Wordmark.astro';
+import { site } from '~/site';
+
+export const getStaticPaths = (async () => {
+  const projects = await getCollection('projects', ({ data }) => data.publish);
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { entry } = Astro.props;
+const project = entry.data;
+const home = import.meta.env.BASE_URL;
+---
+
+<Layout
+  title={`${project.title} · Gallery | ${site.name}`}
+  description={project.summary}
+  socialImage={`${home}social.jpg`}
+>
+  <header class="gallery-header">
+    <div class="shell gallery-nav">
+      <Wordmark href={home} />
+      <a href={`${home}#${entry.id}`}><span aria-hidden="true">←</span> Back to work</a>
+    </div>
+  </header>
+
+  <main class="shell gallery-main" id="main" tabindex="-1">
+    <section class="intro" aria-labelledby="project-title">
+      <p class="category">{project.category}</p>
+      <h1 id="project-title">{project.title}</h1>
+      <p class="summary">{project.summary}</p>
+    </section>
+
+    <section class="gallery-section" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">{project.galleryTitle}</h2>
+      <ProjectGallery project={project} />
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .gallery-header {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .gallery-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    min-height: 4.6rem;
+  }
+
+  .gallery-nav > a:last-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .gallery-nav > a:last-child:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .gallery-main {
+    padding-block: clamp(2rem, 5vw, 4.25rem) clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .intro {
+    padding-bottom: clamp(1.55rem, 3.5vw, 2.65rem);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .category {
+    margin-bottom: 0.6rem;
+    color: var(--color-primary);
+    font-size: 0.94rem;
+    font-weight: 700;
+  }
+
+  h1, h2 {
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.047em;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.65rem);
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+  }
+
+  .summary {
+    max-width: 60ch;
+    margin-top: 0.8rem;
+    color: var(--color-muted);
+    font-size: clamp(1.06rem, 2vw, 1.25rem);
+  }
+
+  .gallery-section {
+    padding-top: clamp(1.55rem, 3vw, 2.2rem);
+  }
+</style>

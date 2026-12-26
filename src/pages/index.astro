@@ -1,0 +1,235 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '~/layouts/Layout.astro';
+import ProjectCard from '~/components/ProjectCard.astro';
+import Wordmark from '~/components/Wordmark.astro';
+import { navigation, site } from '~/site';
+
+const projects = (await getCollection('projects', ({ data }) => data.publish)).sort(
+  (first, second) => first.data.order - second.data.order || first.id.localeCompare(second.id),
+);
+const featured = projects.filter(({ data }) => data.featured);
+const portfolio = projects.filter(({ data }) => !data.featured);
+const capabilities = ['Platforms and services', 'Mobile and web apps', 'Connected hardware', 'Games'];
+---
+
+<Layout socialImage={`${import.meta.env.BASE_URL}social.jpg`}>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <Wordmark />
+      <nav aria-label="Primary">
+        <ul role="list">
+          {navigation.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">From complex requirements to <span>working products.</span></h1>
+        <div class="hero-copy">
+          <p>{site.description}</p>
+          <a class="btn-primary" href="#work">Explore our work <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-title">
+        <h2 id="work-title">Selected work</h2>
+        {featured.map((entry) => <ProjectCard entry={entry} />)}
+        <div class="work-grid">
+          {portfolio.map((entry) => <ProjectCard entry={entry} />)}
+        </div>
+      </section>
+    </div>
+
+    <section class="about bg-soft-blue" id="about" aria-labelledby="about-title">
+      <div class="shell about-grid">
+        <h2 id="about-title">Engineering across the full product lifecycle.</h2>
+        <div>
+          <p>We develop and maintain software products across industries, from the initial build through deployment, operation and ongoing support.</p>
+          <ul class="capabilities" role="list">
+            {capabilities.map((capability) => <li>{capability}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {
+      site.contactEmail && (
+        <section class="contact shell" id="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title">Contact</h2>
+          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+        </section>
+      )
+    }
+  </main>
+
+  <footer class="shell footer-inner">
+    <Wordmark />
+    <a class="back-to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</Layout>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .header-inner,
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    min-height: 4.6rem;
+    padding-block: 0.38rem;
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(0.85rem, 3.5vw, 2.2rem);
+  }
+
+  nav a,
+  .back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 2.75rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+
+  nav a:hover,
+  .back-to-top:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hero {
+    display: grid;
+    gap: clamp(1.5rem, 4.7vw, 4.4rem);
+    align-items: end;
+    padding-block: clamp(2.9rem, 6.25vw, 5.75rem) clamp(2.5rem, 5.2vw, 4.85rem);
+  }
+
+  h1 {
+    max-width: 11.5em;
+    font-size: clamp(2.6rem, 6.1vw, 5.05rem);
+    font-weight: 700;
+    line-height: 0.99;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
+
+  h1 span {
+    color: var(--color-primary);
+  }
+
+  .hero-copy {
+    margin-bottom: 0.25rem;
+    padding-left: clamp(0.9rem, 2vw, 1.5rem);
+    border-left: 3px solid var(--color-primary);
+  }
+
+  .hero-copy p {
+    max-width: 25rem;
+    color: var(--color-muted);
+    font-size: clamp(1.1rem, 1.75vw, 1.35rem);
+    line-height: 1.48;
+  }
+
+  .hero-copy a {
+    margin-top: 1.2rem;
+  }
+
+  h2 {
+    font-size: clamp(1.85rem, 3.35vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+
+  .work {
+    padding-block: clamp(1.7rem, 3vw, 2.4rem) clamp(3rem, 6.25vw, 5.25rem);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .work h2 {
+    margin-bottom: clamp(1.15rem, 2vw, 1.65rem);
+  }
+
+  .work-grid {
+    display: grid;
+    gap: clamp(1.65rem, 3.5vw, 2.65rem) clamp(1.2rem, 3vw, 2.2rem);
+    margin-top: clamp(1.8rem, 4vw, 3rem);
+  }
+
+  .about {
+    padding-block: clamp(2.65rem, 5.8vw, 5.25rem);
+  }
+
+  .about-grid {
+    display: grid;
+    gap: clamp(1rem, 3.5vw, 3rem);
+  }
+
+  .about h2 {
+    max-width: 15em;
+  }
+
+  .about p {
+    max-width: 36rem;
+    color: var(--color-muted);
+    font-size: clamp(1.1rem, 1.6vw, 1.27rem);
+  }
+
+  .capabilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.48rem;
+    margin-top: 1.1rem;
+  }
+
+  .capabilities li {
+    border: 1px solid #c6d0ee;
+    border-radius: 3px;
+    padding: 0.3rem 0.62rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .contact {
+    padding-block: 3rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .contact a {
+    display: inline-block;
+    margin-top: 0.8rem;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 640px) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 820px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+
+    .about-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    }
+  }
+</style>
